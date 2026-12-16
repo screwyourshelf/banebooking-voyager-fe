@@ -130,7 +130,9 @@ Utviklingsauth og testdata bruker den isolerte databasen; produksjonshemmelighet
 Den kjører samme avgrensede kontraktport som kan kjøres lokalt:
 
 ```bash
-npm exec playwright test e2e/critical-flows.spec.ts e2e/arrangement-slot-contract.spec.ts e2e/quick-arrangement.spec.ts e2e/profile-contract.spec.ts
+npm exec -- playwright test --forbid-only \
+  e2e/critical-flows.spec.ts e2e/arrangement-slot-contract.spec.ts \
+  e2e/quick-arrangement.spec.ts e2e/profile-contract.spec.ts
 ```
 
 Standardreferansen eies av backendens `.github/workflows/ci.yml`. Den skal være en eksplisitt

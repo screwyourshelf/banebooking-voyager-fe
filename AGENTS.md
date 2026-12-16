@@ -1,52 +1,41 @@
 # Banebooking frontend
 
-Frontend er en Svelte 5/SvelteKit-applikasjon. Koden skal kunne forstås og videreutvikles fra repoet
-uten skjult sesjonskontekst.
+Les [aktivt arbeid](docs/current-work.md) og sjekk `git branch --show-current`, `git status --short`,
+`git diff` og `git diff --cached` før endringer. Bevar eksisterende arbeid. Ved `/start` eller
+`fortsett`, ta bare det dokumenterte neste steget. Meld fra hvis ingen oppgave er aktiv.
 
-## Start her
+Velg relevante kontrakter i [dokumentoversikten](docs/README.md). Ved avvik beskriver kode,
+tester og kjørbare porter dagens adferd. Avklar eventuelle konflikter med godkjente krav.
 
-1. Les [`docs/current-work.md`](./docs/current-work.md) for aktivt mål og neste steg.
-2. Bruk [`docs/README.md`](./docs/README.md) til å velge dokumenter som er relevante for oppgaven.
-3. Kontroller `git branch --show-current`, `git status --short`, `git diff` og `git diff --cached`
-   før endringer. Bevar og forstå eksisterende arbeid i arbeidskopien.
+## Kodegrenser
 
-Ved `/start`, `fortsett` eller tilsvarende fortsetter du bare det konkrete steget i
-`current-work.md`. Les ikke alle normative dokumenter som standard. Kode, tester og kjørbare porter
-veier tyngre enn prosa ved avvik.
+- Følg [arkitekturen](docs/architecture.md). Routes bruker bare offentlige feature-API-er
+  (`index.ts`). Features importerer ikke hverandre. Bruk presise navn, typer og smale API-er
+  fremfor generelle `helpers`, `common`, `misc` og brede `utils`.
+- Bruk Svelte 5-runes, snippets og typet context. Ny kode skal ikke bruke legacy-syntaks.
+  Hold `load` fri for sideeffekter. Ingen muterbar modulglobal state for bruker, sesjon og tenant.
+- HTTP, auth, nettleserlagring og eksterne tjenester går gjennom `src/lib/platform`. Bare dette
+  laget importerer Supabase og Sentry. Komponenter gjør ingen HTTP-kall direkte. Backend avgjør tilgang.
+- Følg [designreglene](docs/product-design-rules.md). Bare `src/lib/ui/primitives` importerer
+  Bits UI. Routes og features bruker offentlig UI, som eier produktstyling. Ingen lokale
+  varianter eller overstyringer via `class`, `style` eller interne selektorer. Forbedre delt UI
+  ved behov.
+- Eneste stylingunntak er datadrevet visualiseringsgeometri og den maskinlåste oppstartsflaten
+  i `src/app.html`. Før appstart tillates også én privat nøkkel i `sessionStorage` for å hindre
+  gjentatte omlastinger. Se [ADR-005 til ADR-007](docs/adr/README.md).
 
-## Permanente kodegrenser
+## Endring og kontroll
 
-- Routes importerer bare offentlige feature-API-er.
-- Features importerer ikke andre features.
-- Bare `src/lib/ui/primitives` kan importere Bits UI.
-- Bare platformlaget kan importere Supabase, Sentry og browser storage direkte.
-- Komponenter gjør ikke direkte HTTP-kall, og `load` er fri for sideeffekter.
-- Modulglobal mutable state brukes ikke for bruker, sesjon eller tenant.
-- Ny kode bruker Svelte 5 runes, snippets og typed context; legacy Svelte-syntaks brukes ikke.
-- Offentlig UI eier produktstyling. Features og routes lager ikke lokale designvarianter eller
-  restyler offentlig UI gjennom `class`, `style` eller interne selectors.
-- Datadrevet visualiseringsgeometri og den maskinlåste pre-module-flaten i `src/app.html` er de
-  eneste registrerte stylingunntakene.
+Kartlegg adferd, dataflyt og tester før du endrer kode. Spor regelen fra eier til berørte
+konsumenter. Avgrens én endring og gjenbruk eksisterende domene-, plattform- og UI-kontrakter.
+Legg tester ved koden. Dekk endret og bevart adferd, feil og nytt forsøk der det er relevant. Følg
+[vedlikeholdsreglene](docs/README.md#dokumentroller) i samme endring.
 
-Detaljer og begrunnelser finnes i [`docs/architecture.md`](./docs/architecture.md),
-[`docs/product-design-rules.md`](./docs/product-design-rules.md) og relevante ADR-er. Les dem når
-oppgaven berører den aktuelle kontrakten.
+Tilpass kontrollene til risikoen. Lokalt brukes `npm test` og `npm run check`. CI kjører hele
+frontendporten med `npm run verify:frontend`.
+Se [driftsinstruksen](docs/development-and-operations.md#kvalitetsporter) for forutsetninger,
+API-tester og publiseringskrav. Gjennomgå diffen og kjør `git diff --check`. Rett relevante funn.
+Kjør berørte kontroller på nytt og rapporter endringer, verifikasjon, eventuelle commits og restarbeid.
 
-## Arbeidsform
-
-1. Fastslå observerbar adferd, eierskap, dataflyt og relevante tester før implementering.
-2. Avgrens én sammenhengende, verifiserbar endring.
-3. Bruk eksisterende platform-, domain- og UI-kontrakter. Forbedre riktig sentral eier når et delt
-   mønster mangler.
-4. Gjør grenser lesbare gjennom presise navn, typer, smale offentlige API-er og samlokaliserte
-   tester. Unngå generelle `helpers`, `common`, `misc` og brede `utils`.
-5. Oppdater en ADR når en arkitekturbeslutning endres. Oppdater `current-work.md` bare når aktiv
-   fase, neste steg, scope eller blokkering faktisk endres; filen er ikke en sesjonslogg.
-6. Kjør kontroller proporsjonalt med risikoen. Ordinære porter og produksjonskommandoer står i
-   [`docs/development-and-operations.md`](./docs/development-and-operations.md).
-
-Backendendringer gjøres bare når den aktive oppgaven uttrykkelig har fullstackomfang. Hold frontend-
-og backendendringer i separate commits og verifiser kontrakten samlet.
-
-Ikke push eller deploy automatisk. Rapporter hva som ble endret, verifisert og eventuelt committet,
-samt neste konkrete steg hvis arbeid gjenstår.
+Backendendringer krever eksplisitt fullstackomfang. Hold commits separate og verifiser kontrakten
+samlet. Push, PR, merge og deploy krever eksplisitt godkjenning for den aktuelle leveransen.

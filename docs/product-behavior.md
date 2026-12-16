@@ -2,7 +2,7 @@
 
 > **Status:** Bindende produktadferd
 >
-> **Sist oppdatert:** 2026-10-20
+> **Sist oppdatert:** 2026-12-16
 
 ## Formål og avgrensning
 
@@ -313,11 +313,19 @@ Sentrale API-er: `GET /klubb/{slug}/kunngjøringer/aktiv`,
 
 - Flaten viser nøkkeltall, medlemsstatistikk, bookingtype, måned, tidspunkt og banefordeling for en
   valgt periode. Filter kan sammenligne med forrige år og avgrense gren og bane.
-- Tidligere data beholdes synlig mens et nytt filterresultat lastes.
+- «Eksporter JSON» laster ned hele API-svaret for valgt periode, sammenligning, gren og bane
+  uten et nytt kall. Fane og lokalt valg av bookingtype påvirker bare visningen.
+- Forrige resultat er synlig mens nye data hentes. Eksport er deaktivert under henting, ved
+  lesefeil og mens en eksport pågår. Ved nedlastingsfeil kan brukeren prøve igjen.
 - Kritiske states er tilgangskontroll, førstegangsloading, bakgrunnsrefresh med forrige data,
   manglende datagrunnlag, retrybar feil og full datavisning.
 
 Sentralt API: `GET /klubb/{slug}/statistikk/bookinger?fra=&til=&sammenlignMedForrigeÅr=&grenId=&baneId=`.
+
+[Statistikksiden](../src/lib/features/statistics/StatisticsScreen.svelte) bruker
+[filterspørringen](../src/lib/features/statistics/queries.ts).
+[Komponenttestene](../src/lib/features/statistics/statistics-screen.test.ts) dekker filterbytte,
+eksport og nytt forsøk etter feil.
 
 ## Felles presentasjons- og tilgjengelighetskontrakt
 

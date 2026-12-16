@@ -12,15 +12,22 @@ som er relevante for oppgaven; hele dokumentsettet skal ikke leses som standard.
 | Routes, roller eller produktadferd            | [`product-behavior.md`](./product-behavior.md)                                                         |
 | UI, responsivitet eller visuell kontrakt      | [`product-design-rules.md`](./product-design-rules.md)                                                 |
 | Lokal utvikling, kvalitetsporter eller build  | [`development-and-operations.md`](./development-and-operations.md)                                     |
+| Avhengigheter og kompatibilitet               | [Installasjon](./development-and-operations.md#lokal-utvikling) og [låsfil](../package-lock.json)      |
 | Playwright, testdata eller visuelle snapshots | [`e2e-harness.md`](./e2e-harness.md) og [`visual-regression-matrix.md`](./visual-regression-matrix.md) |
 
 ## Dokumentroller
 
-- `current-work.md` er kort aktiv status, ikke historikk eller dagbok.
-- Arkitektur, produktkontrakter og ADR-er beskriver varige regler.
-- Utviklings- og testdokumenter beskriver kjørbare arbeidsformer.
-- Detaljerte performancefunn er referansegrunnlag og leses bare for kandidaten som undersøkes.
-- Fullførte prosjektforløp og mellomtilstander ligger i git-historikken. Avgrensede leveranse- og
-  verifikasjonsnotater ligger i [arkivet](./archive/README.md) og leses bare ved behov.
+Oppdater kilden som eier endringen samtidig med kode, tester eller arbeidsflyt. Lenk til den
+fra andre dokumenter.
+
+- Oppdater `current-work.md` når mål, omfang, fase, blokkering eller neste steg endres. Fjern
+  fullførte steg og behold åpne spørsmål. Legg løpende oppsummeringer i chatten.
+- Oppdater produktadferd og designregler ved endringer i brukerflyt eller UI. Ved endret
+  arkitekturbeslutning, oppdater arkitekturen og skriv en ny [ADR](./adr/README.md) som viser
+  hvilken beslutning den erstatter.
+- Hold driftsinstruksen og testdokumentene i samsvar med [npm-skriptene](../package.json),
+  [CI](../.github/workflows/ci.yml) og Playwright-konfigurasjonene når kommandoer eller krav endres.
+- Bruk [arkivet](./archive/README.md) og Git-historikken ved konkrete uavklarte spørsmål eller
+  sammenligninger. Sjekk eldre vurderinger mot senere beslutninger, kode og tester.
 
 Maskinelle baselines og guardkontrakter eies av `scripts/`; de er ikke dokumentkontekst.

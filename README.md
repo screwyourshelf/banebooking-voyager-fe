@@ -19,15 +19,9 @@ for konfigurasjon, testing via lokal IP og produksjonsbuild.
 
 ## Dokumentasjon og verifikasjon
 
-- [Dokumentruting](./docs/README.md)
-- [Aktiv status](./docs/current-work.md)
-- [Arkitektur](./docs/architecture.md)
-- [Produktadferd](./docs/product-behavior.md)
-- [Lokal E2E-harness](./docs/e2e-harness.md)
+Start med [prosjektinstruksen](AGENTS.md) og [aktiv status](docs/current-work.md).
+[Dokumentoversikten](docs/README.md) viser hvor arkitektur, produktadferd og testkrav vedlikeholdes.
 
-```bash
-npm test
-npm run check
-```
-
-Backendintegrasjon og produksjonsruter har egne testkommandoer i driftsinstruksen.
+Kjør `npm test` og `npm run check` for rask lokal kontroll. `npm run verify:frontend` kjører hele
+frontendporten i CI uten backend. Se [kvalitetsportene](docs/development-and-operations.md#kvalitetsporter)
+for nettleserkrav, reell API-kontrakt og kontroller før publisering.
