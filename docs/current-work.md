@@ -1,12 +1,9 @@
 # Aktivt arbeid
 
-> **Status:** Levert og lokalt verifisert; manuell telefonprøve bestått
+Ingen aktiv implementeringsoppgave. [Utsatte ytelsestiltak](performance/README.md) krever en
+egen bestilling.
 
-Det er ingen aktiv implementeringsoppgave. Avhengighetsoppgraderingen og SvelteKit 3-migreringen
-er verifisert med den komplette frontendporten og reell API-kontrakt. Versjonsvalg, målinger og
-restfunn står i [leveransenotatet](./archive/avhengighetsoppgradering-2026-10.md).
-
-Merge til hovedbranch og produksjonsdeploy er godkjent 2026-10-27.
-Faktisk publiseringsstatus dokumenteres av pull requests, CI og hostingtjenestens deployhistorikk.
-Ved nytt arbeid velges relevante kontrakter fra [dokumentrutingen](./README.md); tidligere
-leveranseplaner er ikke nye oppgaver.
+**Tidligere godkjenning** gjaldt [avhengighetsoppgraderingen](archive/avhengighetsoppgradering-2026-10.md)
+med SvelteKit 3. Frontendporten, reell API-kontrakt og manuell telefonprøve besto.
+Merge og produksjonsdeploy ble godkjent 2026-10-27. Endringen ble innlemmet i `main` som
+`bed54c9` (#42). Kontroller faktisk publisering i CI og hostingtjenestens historikk ved behov.

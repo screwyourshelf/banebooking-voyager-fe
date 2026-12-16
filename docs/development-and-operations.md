@@ -17,6 +17,9 @@ bootstrap ved endringer i pakkegrafen, for eksempel
 `npm exec --yes --package=npm@10.9.9 -- npm install`. CI velger samme versjon på den midlertidige
 runneren før `npm ci`; lokale kommandoer endrer ikke brukerens globale npm. Bakgrunn for valget
 og verifisert peer-graf finnes i [leveransenotatet](./archive/avhengighetsoppgradering-2026-10.md).
+Ved oppgradering av Hugeicons, sjekk ikonene mot de visuelle referansene før versjonslåsen
+endres. Ved bruk av Kit-spesifikke funksjoner fra `runed`, vurder de tidligere auditfunnene
+for valgfrie avhengigheter på nytt mot dagens pakkegraf.
 
 SvelteKit 3-konfigurasjonen eies av `sveltekit(...)` i `vite.config.ts`. Bibliotekimporter bruker
 Node-subpaths fra `package.json` (`#lib/*`) med eksplisitte kildefilendelser. `src/params.ts`
@@ -60,12 +63,23 @@ De lokale utviklingsprofilene finnes under **Testinnlogging** på innloggingssid
 
 ## Kvalitetsporter
 
-De raske lokale kontrollene er:
+Kjør fra frontendroten. [Skriptene i package.json](../package.json) definerer innholdet i portene.
+Installer Chromium med `npx playwright install chromium` før første nettlesertest.
 
-```bash
-npm test
-npm run check
-```
+| Formål                                                  | Kommando                      | Forutsetninger og dekning                                                                  |
+| ------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
+| Rask lokal kontroll                                     | `npm test` og `npm run check` | Vitest og statiske kontroller uten backend                                                 |
+| Hele [frontendporten i CI](../.github/workflows/ci.yml) | `npm run verify:frontend`     | Rask kontroll, visuelle tester og produksjonstester uten backend. Krever Chromium og macOS |
+| Visuelle referanser alene                               | `npm run test:e2e:visual`     | Chromium og macOS. Testene leverer egne API-svar                                           |
+| Begge produksjonsbygg                                   | `npm run test:e2e:production` | Chromium, artefaktkontroll og routetester uten backend                                     |
+| Reelle API-flyter og visuelle tester                    | `npm run test:e2e`            | [Lokal backend og PostgreSQL](./e2e-harness.md), Chromium og macOS for referansene         |
+
+Kjør `git diff --check` separat, også med `--cached` for endringer i indeksen.
+`npm run check` kontrollerer formatering. `npm run format` og `npm run lint:fix` skriver til filer.
+Oppdater bare visuelle referanser ved en godkjent [visuell kontraktendring](./visual-regression-matrix.md).
+Se også [kravene før publisering](#før-publisering).
+
+### Statiske kontroller
 
 `check` kjører Svelte-typekontroll, arkitektur-, legacy-, statisk analyse- og designsystemgrenser,
 de håndhevende theme-, cascade-, fixture-, produksjonstre- og stylingbaselineportene, lint og
@@ -94,21 +108,6 @@ konsumerer. DTO-deler som bare inngår i en eksportert respons er private typer 
 endpointkontrakter legges til når en frontendkonsument implementeres, eller genereres samlet fra en
 autoritativ API-spesifikasjon; en manuell, ubrukt kopi av hele backendgrafen skal ikke vedlikeholdes.
 
-De kritiske innloggede flytene og de fryste visuelle referansene krever lokal database/backend:
-
-```bash
-npm run test:e2e
-```
-
-Den produksjonslike routematrisen bygger begge hostvarianter og trenger ikke backend:
-
-```bash
-npm run test:e2e:production
-```
-
-Oppdater aldri visuelle snapshots som en generell feilretting. Avklar først at endringen er en
-godkjent visuell kontraktendring.
-
 ## Produksjonsbuild og hosting
 
 Bruk den eksplisitte hostkommandoen; begge skriver som standard til `dist/`:
@@ -134,6 +133,8 @@ npm exec --yes --package=npm@10.9.9 -- npm ci && npm exec --yes --package=npm@10
 `packageManager` alene velger ikke installasjonsversjonen i Pages. Kontroller faktisk npm-versjon,
 gyldig pakkegraf og deployresultat i byggloggen når hostingoppsettet endres.
 
+### Før publisering
+
 Før et artefakt publiseres, kjør minst `npm test`, `npm run check`, `npm run test:e2e` og
 `npm run test:e2e:production`, og kontroller `npm audit`. `npm run check` inkluderer den statiske
 analysen over. Selve opplastingen til Cloudflare Pages eller GitHub Pages er en ekstern endring og
@@ -146,24 +147,20 @@ fallback- og bundlekrav håndheves av produksjons-E2E og `scripts/verify-product
 
 ## Publisering fra hovedbranch
 
-`.github/workflows/ci.yml` kjører på pull requests og push til `main`, og kan startes manuelt.
-Jobben `Frontend quality gates` installerer den låste pakkegrafen og Chromium, og kjører
-samme komplette frontendport som lokalt:
+[`Frontend quality gates`](../.github/workflows/ci.yml) kjører på pull requests mot `main` og
+push til `main`, og kan startes manuelt. Jobben installerer den låste pakkegrafen og Chromium.
+Bruk denne kommandoen for å kjøre samme [frontendport](#kvalitetsporter) lokalt med npm 10.9.9.
 
 ```bash
 npm exec --yes --package=npm@10.9.9 -- npm run verify:frontend
 ```
 
-Porten kjører enhetstester, `check`, visuelle E2E-tester og produksjons-E2E for begge
-hostvariantene. CI bruker Node.js 24 og macOS 15 fordi de innsjekkede skjermbildereferansene
-er Darwin-referanser. Den endrer ikke snapshots eller baselines. Ingen hemmeligheter eller
+CI bruker Node.js 24 og macOS 15 og endrer ikke snapshots eller baselines. Ingen hemmeligheter eller
 backendtilgang er nødvendig, heller ikke for pull requests fra forks.
 
-Reelle API-kontraktflyter kjøres i det private backend-repoets CI mot PostgreSQL og en
-fast frontendcommit. Referansen må inneholde testene workflowen bestiller; oppdater backendens
-låste standardref ved en ny kontraktsbaseline. `frontend_ref` ved manuell kjøring lar en frontendkandidat testes før
-publisering; se `docs/e2e-harness.md`. En grønn frontend-PR alene bekrefter ikke denne
-fullstackkontrakten. Frontendoppdateringer starter ikke automatisk backendworkflowen.
+Backendens CI tester API-kontrakten mot PostgreSQL og en fast frontendcommit. Frontendpush
+starter ikke denne jobben. Se [CI-fordelingen](./e2e-harness.md#ci-fordeling-mellom-repoene)
+for valg av `frontend_ref` ved manuell kjøring og oppdatering av den låste referansen.
 
 Workflowen publiserer ikke nettstedet. Eventuell automatisk hosting ved push styres utenfor
 repoet. Kontroller hostingtjenestens byggestatus etter publisering. For å blokkere merge
